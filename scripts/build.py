@@ -5,6 +5,7 @@ import json
 import math
 import os
 import random
+import string
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -185,20 +186,14 @@ class Svg:
                 + "".join(self.body) + "</svg>\n")
 
 
-def tone(colour, gamma, low, high):
-    """Fits a photo colour to the card background: low lifts dark hair, high holds back the white shirt."""
-    return "#" + "".join(f"{round(low + (high - low) * (int(colour[i:i + 2], 16) / 255) ** gamma):02x}" for i in (1, 3, 5))
-
-
 def hero(t, data, rnd):
     s = Svg(t, 316, "Long Tran, Backend Java & Software Engineer in Ho Chi Minh City")
-    portrait = json.loads((HERE / "portrait.json").read_text())
-    fit = (.85, 20, 252) if t is THEMES["dark"] else (.9, 0, 236)
-    palette = [tone(c, *fit) for c in portrait["palette"]]
+    portrait = json.loads((HERE / "portrait.json").read_text())["dark" if t is THEMES["dark"] else "light"]
+    fills = dict(zip(string.ascii_letters, portrait["palette"]))
     for y, row in enumerate(portrait["rows"]):
         for x, ch in enumerate(row):
             if ch != ".":
-                s.cell(23 + x * 3.75, 45 + y * 3.75, 3.4, palette[ord(ch) - ord("a")], rnd.random())
+                s.cell(24 + x * 3, 23 + y * 3, 2.7, fills[ch], rnd.random())
     word, pitch, ox, oy = "LONG", 21, 326, 64
     for y in range(7):
         for x in range(len(word) * 6 - 1):
