@@ -185,13 +185,20 @@ class Svg:
                 + "".join(self.body) + "</svg>\n")
 
 
+def tone(colour, gamma, low, high):
+    """Fits a photo colour to the card background: low lifts dark hair, high holds back the white shirt."""
+    return "#" + "".join(f"{round(low + (high - low) * (int(colour[i:i + 2], 16) / 255) ** gamma):02x}" for i in (1, 3, 5))
+
+
 def hero(t, data, rnd):
     s = Svg(t, 316, "Long Tran, Backend Java & Software Engineer in Ho Chi Minh City")
-    rows = json.loads((HERE / "portrait.json").read_text())
-    for y, row in enumerate(rows):
+    portrait = json.loads((HERE / "portrait.json").read_text())
+    fit = (.85, 20, 252) if t is THEMES["dark"] else (.9, 0, 236)
+    palette = [tone(c, *fit) for c in portrait["palette"]]
+    for y, row in enumerate(portrait["rows"]):
         for x, ch in enumerate(row):
             if ch != ".":
-                s.cell(23 + x * 5, 45 + y * 5, 4.4, t["ramp"][int(ch) - 1], rnd.random())
+                s.cell(23 + x * 3.75, 45 + y * 3.75, 3.4, palette[ord(ch) - ord("a")], rnd.random())
     word, pitch, ox, oy = "LONG", 21, 326, 64
     for y in range(7):
         for x in range(len(word) * 6 - 1):
