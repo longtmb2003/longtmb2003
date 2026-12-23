@@ -31,13 +31,22 @@ THEMES = {
         langs=["#d01c17", "#3a1c1c", "#ee8b80", "#7d0d0d", "#c08a1e", "#b9a3a3"]),
 }
 
+# IMPACT and LOG mirror https://leontran.longtmb.workers.dev/: change both together
+IMPACT = [
+    ("2+ yrs", "Java & Spring Boot", "in production"),
+    ("120s -> 0.4s", "Oracle plan tuning,", "~300x faster"),
+    ("1M+ rows", ".NET to Spring Boot", "live cutover"),
+    ("~2,000", "AI edge cameras served", "via Kafka/gRPC"),
+]
+
 LOG = [
-    ("building Spring Boot microservices at GTEL OTS (now part of FTEL)", "now"),
-    ("cut org-tree loading from ~120s to ~0.4s by rewriting an Oracle filter", "oracle"),
-    ("migrated 1M+ records from .NET to Spring Boot with live data sync", "migration"),
-    ("decoupled incident events across 3 system groups, gRPC to Kafka", "kafka"),
+    ("building Spring Boot microservices at GTEL OTS (now a part of FTEL)", "now"),
+    ("cut org-tree user loading from ~120s to ~0.4s, zero new infra", "oracle"),
+    ("migrated 1M+ records from .NET to Spring Boot with live sync", "migration"),
+    ("put 3 systems on one incident-event stream, gRPC to Kafka", "kafka"),
     ("shipped AES-GCM encrypted OTP login with brute-force lockout", "security"),
-    ("init: software engineer, Ho Chi Minh City", "Sep 2024"),
+    ("joined GTEL OTS as Backend Java Developer", "Sep 2024"),
+    ("init: Desktop App Developer at IO STREAM, C# and WinUI 3", "Oct 2023"),
 ]
 
 PROJECTS = [
@@ -177,7 +186,7 @@ class Svg:
 
 
 def hero(t, data, rnd):
-    s = Svg(t, 316, "Long Tran, backend-focused full-stack engineer in Ho Chi Minh City")
+    s = Svg(t, 316, "Long Tran, Backend Java & Software Engineer in Ho Chi Minh City")
     rows = json.loads((HERE / "portrait.json").read_text())
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
@@ -193,10 +202,21 @@ def hero(t, data, rnd):
             if rnd.random() < .75:
                 s.cell(px, py, 18, rnd.choice(t["ramp"][1:8]), rnd.random() * .6, "n")
     s.flush()
-    s.text(ox, 242, "Backend-focused full-stack engineer", 17, weight=700, delay=1.2)
+    s.text(ox, 242, "Backend Java & Software Engineer", 17, weight=700, delay=1.2)
     s.text(ox, 266, "Java / Spring Boot / Kafka / Oracle / React", 13, "dim", delay=1.5)
     s.add(f'<rect x="{ox}" y="279" width="8" height="8" rx="1.5" fill="{t["red"]}"/>')
-    s.text(ox + 15, 287, "Ho Chi Minh City, Vietnam", 12, "dim", delay=1.8)
+    s.text(ox + 15, 287, "Ho Chi Minh City / Remote", 12, "dim", delay=1.8)
+    return s
+
+
+def impact(t, data, rnd):
+    s = Svg(t, 142, "Impact: " + "; ".join(" ".join(row) for row in IMPACT))
+    s.title("impact", "open portfolio")
+    for i, (value, *label) in enumerate(IMPACT):
+        x = 24 + i * 202
+        s.text(x, 78, value, 23, "red", 700, delay=.2 + i * .2)
+        for k, line in enumerate(label):
+            s.text(x, 102 + k * 17, line, 12, "dim", delay=.3 + i * .2)
     return s
 
 
@@ -329,7 +349,7 @@ def push(t, data, rnd):
 def main():
     data = fetch()
     OUT.mkdir(exist_ok=True)
-    cards = dict(hero=hero, about=about, stack=stack, stats=stats, streak=streak, push=push)
+    cards = dict(hero=hero, impact=impact, about=about, stack=stack, stats=stats, streak=streak, push=push)
     cards.update({"project-" + p[0].lower(): project(*p) for p in PROJECTS})
     for name, build in cards.items():
         for mode, theme in THEMES.items():
