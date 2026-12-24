@@ -23,13 +23,13 @@ MONO = "ui-monospace,SFMono-Regular,'JetBrains Mono',Menlo,Consolas,'DejaVu Sans
 
 THEMES = {
     "dark": dict(
-        bg="#0d0808", line="#2c1515", fg="#f3eaea", dim="#a08c8c", red="#ff3b30", empty="#1d1111",
-        ramp=["#3d0505", "#560606", "#720808", "#910b0b", "#b01212", "#cc1c1a", "#e53430", "#f55a52", "#ff8a80"],
-        langs=["#e5231f", "#efe6e0", "#f08a7c", "#8a0f0f", "#b98a2f", "#6b5a5a"]),
+        bg="#0b1216", line="#1b2e36", fg="#e8f1f2", dim="#8aa0a6", accent="#2dd4bf", empty="#13211f",
+        ramp=["#0b3b3a", "#0d4a48", "#0f5c58", "#11706a", "#14867d", "#179e92", "#22b8a7", "#4fd1c0", "#8ee6d9"],
+        langs=["#2dd4bf", "#e2eceb", "#60a5fa", "#0f766e", "#d9b65c", "#5b6f75"]),
     "light": dict(
-        bg="#fffafa", line="#f0d6d6", fg="#2a1010", dim="#806060", red="#c8140e", empty="#f7e6e6",
-        ramp=["#5c0606", "#7a0909", "#991010", "#b51a18", "#cc2c28", "#dc4a44", "#e86d66", "#f0938c", "#f6b8b2"],
-        langs=["#d01c17", "#3a1c1c", "#ee8b80", "#7d0d0d", "#c08a1e", "#b9a3a3"]),
+        bg="#fafefd", line="#d3e6e3", fg="#0f2a2e", dim="#567075", accent="#0f766e", empty="#e6f1ef",
+        ramp=["#0b3f3c", "#0d504b", "#0f625b", "#11766d", "#168b80", "#2ba194", "#55b8ac", "#86cfc5", "#b5e3dc"],
+        langs=["#0f766e", "#17363b", "#3b82f6", "#5cc4b6", "#c08a1e", "#a3b5b8"]),
 }
 
 # IMPACT and LOG mirror https://leontran.longtmb.workers.dev/: change both together
@@ -155,7 +155,7 @@ class Svg:
                  f'fill="{self.t[fill]}"{f" class={chr(34)}{cls}{chr(34)}" if cls else ""}{style}>{escape(s)}</text>')
 
     def title(self, name, cmd="", x=24, y=32):
-        self.add(f'<rect x="{x}" y="{y - 10}" width="10" height="10" rx="2" fill="{self.t["red"]}"/>')
+        self.add(f'<rect x="{x}" y="{y - 10}" width="10" height="10" rx="2" fill="{self.t["accent"]}"/>')
         self.text(x + 18, y, name, 14, weight=700)
         if cmd:
             self.text(x + 30 + len(name) * 8.5, y, cmd, 12, "dim")
@@ -200,13 +200,13 @@ def hero(t, data, rnd):
             px, py = ox + x * pitch, oy + y * pitch
             letter, col = divmod(x, 6)
             if col < 5 and FONT[word[letter]][y][col] == "1":
-                s.cell(px, py, 18, t["red"], .3 + .7 * x / 23 * rnd.uniform(.85, 1))
+                s.cell(px, py, 18, t["accent"], .3 + .7 * x / 23 * rnd.uniform(.85, 1))
             if rnd.random() < .75:
                 s.cell(px, py, 18, rnd.choice(t["ramp"][1:8]), rnd.random() * .6, "n")
     s.flush()
     s.text(ox, 242, "Backend Java & Software Engineer", 17, weight=700, delay=1.2)
     s.text(ox, 266, "Java / Spring Boot / Kafka / Oracle / React", 13, "dim", delay=1.5)
-    s.add(f'<rect x="{ox}" y="279" width="8" height="8" rx="1.5" fill="{t["red"]}"/>')
+    s.add(f'<rect x="{ox}" y="279" width="8" height="8" rx="1.5" fill="{t["accent"]}"/>')
     s.text(ox + 15, 287, "Ho Chi Minh City / Remote", 12, "dim", delay=1.8)
     return s
 
@@ -216,7 +216,7 @@ def impact(t, data, rnd):
     s.title("impact", "open portfolio")
     for i, (value, *label) in enumerate(IMPACT):
         x = 24 + i * 202
-        s.text(x, 78, value, 23, "red", 700, delay=.2 + i * .2)
+        s.text(x, 78, value, 23, "accent", 700, delay=.2 + i * .2)
         for k, line in enumerate(label):
             s.text(x, 102 + k * 17, line, 12, "dim", delay=.3 + i * .2)
     return s
@@ -226,16 +226,16 @@ def about(t, data, rnd):
     s = Svg(t, 66 + len(LOG) * 32, "Work history as a git log: " + "; ".join(m for m, _ in LOG))
     s.title("about", "git log --graph")
     top, gap = 64, 32
-    s.add(f'<path d="M33 {top}V{top + gap * (len(LOG) - 1)}" stroke="{t["red"]}" stroke-width="2"/>')
+    s.add(f'<path d="M33 {top}V{top + gap * (len(LOG) - 1)}" stroke="{t["accent"]}" stroke-width="2"/>')
     for i, (msg, tag) in enumerate(LOG):
         y, delay = top + i * gap, .3 + i * .25
-        fill = t["bg"] if i == 0 else t["red"]
+        fill = t["bg"] if i == 0 else t["accent"]
         s.add(f'<rect x="27.5" y="{y - 5.5}" width="11" height="11" rx="2" fill="{fill}" '
-              f'stroke="{t["red"]}" stroke-width="2"/>')
+              f'stroke="{t["accent"]}" stroke-width="2"/>')
         s.text(56, y + 4, hashlib.sha1(msg.encode()).hexdigest()[:7], 12.5, "dim", delay=delay)
         x = 118
         if i == 0:
-            s.text(x, y + 4, "(HEAD -> main)", 12.5, "red", 700, delay=delay)
+            s.text(x, y + 4, "(HEAD -> main)", 12.5, "accent", 700, delay=delay)
             x += 114
         s.text(x, y + 4, msg, 12.5, weight=600, delay=delay)
         s.text(W - 24, y + 4, tag, 11, "dim", anchor="end", delay=delay)
@@ -311,7 +311,7 @@ def streak(t, data, rnd):
     plural = lambda n: f"{n} day" + "s" * (n != 1)
     for i, (value, name) in enumerate(((f"{data['total']:,}", "contributions"), (plural(current), "current streak"),
                                        (plural(longest), "longest streak"))):
-        s.text(706, 66 + i * 38, value, 16, "red" if i == 0 else "fg", 700)
+        s.text(706, 66 + i * 38, value, 16, "accent" if i == 0 else "fg", 700)
         s.text(706, 81 + i * 38, name, 10.5, "dim")
     return s
 
@@ -321,12 +321,12 @@ def project(name, lang, tags, lines):
         s = Svg(t, 142, f"{name}: {' '.join(lines)} {lang}, {', '.join(tags)}", w=414)
         s.add(f'<rect x="20" y="21" width="11" height="13" rx="2" fill="none" stroke="{t["dim"]}" stroke-width="1.5"/>'
               f'<path d="M20 30.5h11" stroke="{t["dim"]}" stroke-width="1.5"/>')
-        s.text(42, 33, name, 15, "red", 700)
+        s.text(42, 33, name, 15, "accent", 700)
         for i in range(4):
             s.cell(346 + i * 12, 23, 10, t["ramp"][rnd.randrange(2, 8)], i / 5)
         for i, line in enumerate(lines):
             s.text(20, 64 + i * 19, line, 12.5, delay=.3 + i * .2)
-        s.add(f'<rect x="20" y="109" width="10" height="10" rx="2" fill="{t["red"]}"/>')
+        s.add(f'<rect x="20" y="109" width="10" height="10" rx="2" fill="{t["accent"]}"/>')
         s.text(37, 118, lang, 12, weight=700)
         x = 37 + len(lang) * 7.4 + 18
         for tag in tags:
@@ -339,12 +339,12 @@ def project(name, lang, tags, lines):
 def push(t, data, rnd):
     total = f"{data['total']:,}"
     s = Svg(t, 96, f"git push origin main: {total} contributions written, everything up to date")
-    s.text(24, 32, "$", 13, "red", 700)
+    s.text(24, 32, "$", 13, "accent", 700)
     s.text(40, 32, "git push origin main", 13, weight=700)
     s.text(24, 52, f"Writing objects: 100% ({total}/{total}), done.", 12, "dim", delay=.4)
     for i in range(48):
         s.cell(24 + i * 13, 66, 11, t["ramp"][3 + i * 5 // 48], i / 49)
-    s.text(W - 24, 76, "Everything up-to-date", 11, "red", anchor="end", delay=2.4)
+    s.text(W - 24, 76, "Everything up-to-date", 11, "accent", anchor="end", delay=2.4)
     return s
 
 
